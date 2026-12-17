@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ etablissement.nom }}{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>{{ etablissement.nom }}</h1>
+        <p>Catégorie : {{ etablissement.categorie.nom }}</p>
+        <a href="{% url 'etablissement_list' %}">&larr; Retour à la liste</a>
+    </div>
+{% endblock %}

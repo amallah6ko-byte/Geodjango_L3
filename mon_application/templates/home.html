@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SIG Santé Thiès{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>Bienvenue sur le SIG Santé Thiès</h1>
+        <p>Explorez notre carte interactive pour découvrir les établissements de santé à Thiès</p>
+        <img src="{% static 'images/logo.jpg' %}" alt="Logo du SIG Santé Thiès" class="image">
+    </div>
+{% endblock %}
