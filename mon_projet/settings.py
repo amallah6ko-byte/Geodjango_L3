@@ -20,7 +20,7 @@ import environ
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 #load environnement variables from .env file
-env= environ.Env
+env= environ.Env()
 environ.Env.read_env(BASE_DIR/'.env')
 
 
