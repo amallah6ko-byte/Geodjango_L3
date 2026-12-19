@@ -9,6 +9,8 @@
     <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
     {% bootstrap_css %}
     {% bootstrap_javascript %}
+    {% block head %}
+    {% endblock %}
 </head>
 <body>
     <nav class="navbar">
@@ -20,7 +22,6 @@
     </nav>
 
     {% block content %}
-
     {% endblock %}
 </body>
 </html>

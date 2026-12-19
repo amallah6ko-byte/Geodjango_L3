@@ -1,13 +1,15 @@
-from django.shortcuts import get_object_or_404, render
+import json
 
-from mon_application.models import Etablissement
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import EtablissementForm
+from mon_application.models import Commune, Etablissement
 
-from django.shortcuts import redirect
+from .forms import EtablissementForm, EtablissementModelForm
 
-from .forms import EtablissementModelForm
 
+def home(request):
+    return render(request, 'home.html')
 
 
 def etablissement_list(request):
@@ -16,38 +18,90 @@ def etablissement_list(request):
 
 
 def detail_etablissement(request, id):
-    etablissement = get_object_or_404(Etablissement.objects.select_related('categorie'), id=id)
+    etablissement = get_object_or_404(
+        Etablissement.objects.select_related('categorie'), id=id
+    )
     return render(request, 'detail_etablissement.html', {'etablissement': etablissement})
 
-
-def home(request):
-    return render(request, 'home.html')
 
 """def creer_etablissement(request):
     if request.method == 'POST':
         form = EtablissementForm(request.POST)
         if form.is_valid():
-            nom= form.cleaned_data['nom']
-            categorie= form.cleaned_data['categorie']
+            nom = form.cleaned_data['nom']
+            categorie = form.cleaned_data['categorie']
             etablissement = Etablissement(nom=nom, categorie=categorie)
             etablissement.save()
             return redirect('etablissement_list')
     else:
-        form= EtablissementForm()
+        form = EtablissementForm()
 
     return render(request, 'creer_etablissement.html', {'form': form})
 """
 
+
 def creer_etablissement(request):
-    if request.method =='POST':
-        form= EtablissementModelForm(request.POST)
+    if request.method == 'POST':
+        form = EtablissementModelForm(request.POST)
         if form.is_valid():
-            etablissement=form.save()
+            form.save()
             return redirect('etablissement_list')
     else:
-        form=EtablissementModelForm()
+        form = EtablissementModelForm()
 
-    return render(request,'creer_etablissement.html', {'form':form})
+    return render(request, 'creer_etablissement.html', {'form': form})
+
 
 def carte(request):
     return render(request, "carte.html")
+
+
+def geojson_data(request):
+    geojson = {
+        "type": "FeatureCollection",
+        "features": []
+    }
+
+    # On ne garde que les établissements qui ont une géométrie
+    etablissements = (
+        Etablissement.objects
+        .select_related('categorie', 'commune')
+        .filter(geom__isnull=False)
+    )
+
+    for eta in etablissements:
+        geojson['features'].append({
+            "type": "Feature",
+            "properties": {
+                "nom": eta.nom,
+                "categorie_nom": eta.categorie.nom if eta.categorie else "",
+                "commune_nom": eta.commune.nom if eta.commune else "",
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [eta.geom.x, eta.geom.y]
+            }
+        })
+
+    return JsonResponse(geojson, json_dumps_params={"ensure_ascii": False})
+
+
+def communes_geojson(request):
+    geojson = {
+        "type": "FeatureCollection",
+        "features": []
+    }
+
+    communes = Commune.objects.filter(poly__isnull=False)
+
+    for commune in communes:
+        geojson['features'].append({
+            "type": "Feature",
+            "properties": {
+                "nom": commune.nom,
+            },
+            # .geojson donne une chaîne JSON : on la convertit en dictionnaire
+            "geometry": json.loads(commune.poly.geojson)
+        })
+
+    return JsonResponse(geojson, json_dumps_params={"ensure_ascii": False})
