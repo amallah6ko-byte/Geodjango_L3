@@ -48,3 +48,6 @@ def creer_etablissement(request):
         form=EtablissementModelForm()
 
     return render(request,'creer_etablissement.html', {'form':form})
+
+def carte(request):
+    return render(request, "carte.html")
